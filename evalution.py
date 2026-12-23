@@ -14,12 +14,12 @@ from sklearn.metrics import (
 )
 
 # ======================================
-# 1️⃣ Load Saved Multimodal Model
+# 1. Load Saved Multimodal Model
 # ======================================
 model = tf.keras.models.load_model("multimodal_traffic_model.keras")
 
 # ======================================
-# 2️⃣ Load Test Data
+# 2. Load Test Data
 # (Make sure these match your saved test arrays)
 # ======================================
 X_test_images = np.load("X_images.npy")
@@ -30,13 +30,13 @@ y_test = np.load("y_labels.npy")
 y_true = np.argmax(y_test, axis=1)
 
 # ======================================
-# 3️⃣ Make Predictions
+# 3. Make Predictions
 # ======================================
 y_pred_probs = model.predict([X_test_images, X_test_structured])
 y_pred = np.argmax(y_pred_probs, axis=1)
 
 # ======================================
-# 4️⃣ Basic Metrics
+# 4. Basic Metrics
 # ======================================
 accuracy = accuracy_score(y_true, y_pred)
 precision = precision_score(y_true, y_pred, average='weighted')
@@ -50,13 +50,13 @@ print("Recall   :", recall)
 print("F1 Score :", f1)
 
 # ======================================
-# 5️⃣ Classification Report
+# 5. Classification Report
 # ======================================
 print("\n===== CLASSIFICATION REPORT =====")
 print(classification_report(y_true, y_pred, target_names=["Emergency", "Normal"]))
 
 # ======================================
-# 6️⃣ Confusion Matrix
+# 6. Confusion Matrix
 # ======================================
 cm = confusion_matrix(y_true, y_pred)
 
@@ -70,7 +70,7 @@ plt.title("Confusion Matrix")
 plt.show()
 
 # ======================================
-# 7️⃣ ROC Curve (Binary Classification)
+# 7. ROC Curve (Binary Classification)
 # ======================================
 fpr, tpr, thresholds = roc_curve(y_true, y_pred_probs[:,1])
 roc_auc = auc(fpr, tpr)
@@ -87,7 +87,7 @@ plt.show()
 print("\nAUC Score:", roc_auc)
 
 # ======================================
-# 8️⃣ Save Results to File
+# 8. Save Results to File
 # ======================================
 with open("final_results.txt", "w") as f:
     f.write("Accuracy: " + str(accuracy) + "\n")
