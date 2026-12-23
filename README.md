@@ -1,283 +1,145 @@
-<h1 align="center">Ontology-Driven Deep Learning Framework for Intelligent Traffic Congestion Control</h1>
+# Image-Based Traffic Analysis and Decision-Support Framework
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow">
-  <img src="https://img.shields.io/badge/Flask-Web%20App-000000?logo=flask&logoColor=white" alt="Flask">
-  <img src="https://img.shields.io/badge/Explainable%20AI-Grad--CAM%20%7C%20SHAP-6A1B9A" alt="XAI">
-  <img src="https://img.shields.io/badge/IEEE-CLICK%202026-00629B?logo=ieee&logoColor=white" alt="IEEE CLICK 2026">
-</p>
+An academic computer-vision project that analyzes an uploaded traffic image and presents a model prediction, image-derived explanations, and a rule-based priority recommendation. The Flask application accepts a single image per analysis; it does not require a live camera, IoT sensor, video stream, or real-time traffic feed.
 
-<p align="center">
-  A multimodal deep learning system that detects emergency vehicles in traffic images, predicts congestion from time-series traffic data, and recommends explainable signal-control actions.
-</p>
+The project was presented at **IEEE CLICK 2026** (Paper ID: **CLICK2167**).
 
----
+## Project Scope
 
-## Table of Contents
+The current web-app workflow is image-driven:
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [System Architecture](#system-architecture)
-- [Datasets](#datasets)
-- [Model Details](#model-details)
-- [Evaluation Metrics](#evaluation-metrics)
-- [Explainability](#explainability)
-- [Project Structure](#project-structure)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Future Work](#future-work)
-- [Authors](#authors)
+1. A user uploads a JPG, JPEG, PNG, BMP, or WEBP image.
+2. The application resizes and normalizes the image.
+3. The analysis code derives visual descriptors from the image, including brightness, contrast, saturation, edge density, colour dominance, pixel-intensity ratios, and texture strength.
+4. The saved neural model processes the image and its image-derived feature representation.
+5. Grad-CAM and SHAP-based routines generate visual and feature-level explanations.
+6. A rule-based decision layer returns a predicted state, confidence, priority, suggested action, and reason.
 
----
+This is a **decision-support prototype**. It does not automatically control physical traffic signals or verify emergency response outcomes.
 
-## Overview
+## Features
 
-Urban traffic congestion increases travel time, fuel use and pollution, and it delays emergency vehicles. Classical approaches (SVM, Decision Trees, Random Forest) capture numerical patterns but miss the relationships between roads, vehicles, weather, traffic volume and time, and their predictions are hard to interpret.
+- Single-image upload through a Flask web interface
+- Image preprocessing with OpenCV
+- Saved TensorFlow/Keras model inference
+- Image-derived feature extraction
+- Grad-CAM heatmap and overlay generation
+- SHAP-based analysis of image-derived features
+- Rule-based priority and recommendation output
+- Separate routes for running the analysis and system scripts
 
-This project proposes an **ontology-driven deep learning framework** that combines:
+## Architecture: Active Image-Upload Path
 
-- a **CNN (EfficientNetB0)** for spatial understanding of traffic images
-- a **Bidirectional LSTM** for temporal congestion patterns
-- **multimodal fusion** of both feature sets
-- an **ontology-based rule engine** for context-aware decisions
-- **Grad-CAM and SHAP** for transparent, explainable outputs
-
-The work was presented at the **IEEE International Conference on Latest Innovations in Computing and Knowledge (CLICK 2026)**, Paper ID **CLICK2167**.
-
-## Key Features
-
-- **Emergency vehicle detection** from traffic camera images (Emergency / Normal)
-- **Congestion prediction** (Low / Medium / High) from 5-step temporal windows
-- **Multimodal fusion** of spatial and temporal features
-- **Rule-based decision engine** that recommends signal actions with a priority and a reason
-- **Explainable AI**: Grad-CAM heatmaps, SHAP feature importance and plain-text explanations
-- **Flask web interface** for uploading an image and viewing the prediction and explanations
-- **Tkinter signal simulation** of a four-way junction responding to recommendations
-
-## System Architecture
-
-```
- Traffic Images ──► CNN (EfficientNetB0) ──┐
-                     spatial features      │
-                                           ├──► Multimodal Fusion ──► Ontology Reasoning ──► Grad-CAM / SHAP ──► Decision
- Traffic Data  ──► Bi-LSTM (5-step) ───────┘     (Dense layers)        (IF-THEN rules)        (explanations)      (action + priority)
-                     temporal features
+```text
+Traffic image uploaded by user
+             |
+             v
+      Flask upload route
+             |
+             v
+  Resize and normalize image
+             |
+             v
+ Derive visual feature tensor
+             |
+             v
+ Saved Keras model inference
+             |
+       +-----+------+
+       |            |
+       v            v
+   Prediction   Grad-CAM / SHAP
+       |            |
+       +-----+------+
+             |
+             v
+ Rule-based decision summary
+             |
+             v
+ Prediction, confidence, priority,
+ recommended action and explanation
 ```
 
-| Module | Component | Output |
-| --- | --- | --- |
-| M1: Emergency Detection | CNN with EfficientNetB0 backbone | Normal / Emergency |
-| M2: Temporal Prediction | Bi-LSTM on 5-step windows | Congestion level (Low / Medium / High) |
-| M3: Multimodal Fusion | Concatenated CNN + Bi-LSTM features | Final traffic state |
-| M4: Explainable Engine | Ontology rules + Grad-CAM + SHAP | Action, priority and explanation |
+## Technology Stack
 
-### Decision Rules
+| Area | Tools |
+|---|---|
+| Language | Python |
+| Computer vision | OpenCV, NumPy |
+| Deep learning | TensorFlow, Keras / tf-keras |
+| Explainability | Grad-CAM, SHAP |
+| Web application | Flask, ASGI adapter |
+| Data and evaluation utilities | pandas, scikit-learn, Matplotlib |
 
-| Condition | Recommended Action | Priority |
-| --- | --- | --- |
-| Emergency detected with confidence ≥ 66% | Activate Green Wave | Critical |
-| Emergency predicted with confidence < 66% (treated as heavy congestion) | Adjust Signal Timing | High |
-| Medium congestion | Adjust Signal Timing | Moderate |
-| Normal traffic | Normal Monitoring | Low |
+## Repository Guide
 
-## Datasets
+| File or directory | Purpose |
+|---|---|
+| `app.py`, `run_app.py` | Flask application and launcher |
+| `ExAi.py` | Uploaded-image preprocessing, image-derived features, Grad-CAM, SHAP, and explanations |
+| `main_system.py` | Model loading, prediction helpers, and decision rules; also contains an older structured-input test path |
+| `multimodal_traffic_model.keras`, `model.h5` | Saved model artifacts used by the analysis code |
+| `image_classes.npy` | Saved class-name mapping |
+| `templates/`, `static/` | Web interface and generated analysis assets |
+| `CLICK2167.pptx` | Conference presentation |
+| `Main_Project.py`, `lstm_data.py`, `bi-lstm_model.py`, `bi_lstm.py`, `multimodel.py` | Earlier experimental structured/time-window pipeline scripts |
 
-**1. Traffic image dataset**: 4,749 images resized to 224 × 224, split 70 / 15 / 15.
+## Important Scope and Dataset Notes
 
-| Split | Emergency | Normal | Total |
-| --- | ---: | ---: | ---: |
-| Train | 1,469 | 1,855 | 3,324 |
-| Validation | 343 | 369 | 712 |
-| Test | 316 | 397 | 713 |
+- The active Flask upload path derives its auxiliary feature tensor from the uploaded image itself. No separate structured traffic record is entered by the user in this workflow.
+- The repository also retains earlier experimental scripts for Metro Interstate Traffic Volume CSV preprocessing and time-window modelling. Those scripts are not part of the current single-image Flask upload path and should not be interpreted as evidence of a live or deployed time-series service.
+- The legacy `Main_Project.py` script creates an `emergency_flag` using random sampling. That synthetic flag is not a verified emergency-event label and must not be used as ground-truth evidence for emergency detection.
+- The current saved class mapping and dataset folders should be checked before reporting class-level performance. A model score alone does not establish real-world traffic or emergency-response effectiveness.
+- The recommendation text is rule-based output for demonstration and decision support; it is not an instruction to operate real traffic infrastructure.
 
-**2. Metro Interstate Traffic Volume dataset** (UCI): hourly traffic volume with weather and holiday data.
+## Getting Started
 
-- Time features added: hour, day, month, day of week, peak hour flag
-- Traffic volume split into three equal-sized congestion classes: Low, Medium, High
-- Weather and holiday columns one-hot encoded; numeric features scaled with MinMaxScaler
-- Converted into sliding windows of 5 time steps for the Bi-LSTM
-
-> The CSV is not included in this repository. Download `Metro_Interstate_Traffic_Volume.csv` from the UCI Machine Learning Repository and place it in the project root.
-
-## Model Details
-
-| Model | Saved file | Architecture | Parameters |
-| --- | --- | --- | ---: |
-| Multimodal (used by the web app) | `multimodal_traffic_model.keras` / `model.h5` | EfficientNetB0 image branch ⊕ Bi-LSTM branch → Dense(128) → Dropout(0.5) → Softmax | 4,299,589 |
-| CNN (stand-alone) | `cnn_traffic_model.keras` | 3 × Conv2D + MaxPooling → Global Average Pooling → Dense → Softmax | 25,730 |
-| Bi-LSTM (stand-alone) | `bilstm_traffic_model.keras` | Bi-LSTM(64) → Dropout(0.3) → Bi-LSTM(32) → Dropout(0.3) → Dense(32) → Softmax | 81,762 |
-
-Training settings in the scripts: Adam optimiser; 50 epochs for the Bi-LSTM and multimodal models; balanced class weights for the multimodal model, with optional fine-tuning at learning rate 1e-5. `training.py` builds an EfficientNetB0 image classifier (25 epochs + 5 fine-tuning epochs), while the saved stand-alone `cnn_traffic_model.keras` is the smaller 3-layer CNN listed above.
-
-## Evaluation Metrics
-
-All values below were measured by running the saved models in this repository on the images in `processed_images/`.
-
-### Multimodal Model: Test Set (713 images)
-
-| Metric | Score |
-| --- | ---: |
-| **Accuracy** | **99.72%** |
-| **Precision** (weighted) | **99.72%** |
-| **Recall** (weighted) | **99.72%** |
-| **F1-Score** (weighted) | **99.72%** |
-| **ROC-AUC** | **1.000** |
-
-**Per-class results**
-
-| Class | Precision | Recall | F1-Score | Images |
-| --- | ---: | ---: | ---: | ---: |
-| Emergency | 99.4% | 100.0% | 99.7% | 316 |
-| Normal | 100.0% | 99.5% | 99.7% | 397 |
-
-**Confusion matrix (test set)**
-
-| | Predicted: Emergency | Predicted: Normal |
-| --- | ---: | ---: |
-| **Actual: Emergency** | 316 | 0 |
-| **Actual: Normal** | 2 | 395 |
-
-All 316 emergency images in the test set were detected, and only 2 of 397 normal images were wrongly flagged as emergencies.
-
-### Results on Every Split
-
-| Split | Images | Accuracy | F1-Score | ROC-AUC |
-| --- | ---: | ---: | ---: | ---: |
-| Train | 3,324 | 99.43% | 99.43% | 0.9998 |
-| Validation | 712 | 99.72% | 99.72% | 0.9999 |
-| Test | 713 | 99.72% | 99.72% | 1.0000 |
-| **All images** | **4,749** | **99.52%** | **99.52%** | **0.9998** |
-
-### Comparison of Models (test set, measured)
-
-| Model | Input | Accuracy | F1-Score | ROC-AUC |
-| --- | --- | ---: | ---: | ---: |
-| Bi-LSTM only | Traffic time windows (950 held-out windows) | 60.32% | 54.93% | 0.549 |
-| CNN only (3-layer) | Traffic images | 66.06% | 66.05% | 0.676 |
-| **Multimodal (EfficientNetB0 + Bi-LSTM)** | **Images + structured features** | **99.72%** | **99.72%** | **1.000** |
-
-The multimodal model with the EfficientNetB0 image branch is far more accurate than either stand-alone model, improving accuracy by 33.7 points over the stand-alone CNN.
-
-### Metric Definitions
-
-| Metric | What it measures |
-| --- | --- |
-| Accuracy | Share of all predictions that are correct |
-| Precision | Of the cases predicted as a class, how many really belonged to it |
-| Recall | Of the real cases of a class, how many were found |
-| F1-Score | Balance of precision and recall (harmonic mean) |
-| ROC-AUC | How well the model separates the two classes across all thresholds (1.0 is perfect) |
-
-### Sample Outputs from the Web App
-
-Produced by running the app's analysis (`ExAi.analyze_image`) on example images stored in `static/uploads/`:
-
-| Image | Prediction | Confidence | Congestion | Priority | Recommended Action |
-| --- | --- | ---: | --- | --- | --- |
-| Example 1 | Emergency | 91.66% | High | Critical | Activate Green Wave |
-| Example 2 | Emergency | 72.95% | High | Critical | Activate Green Wave |
-| Example 3 | High Congestion | 58.03% | High | High | Adjust Signal Timing |
-| Example 4 | Normal | 99.41% | Low | Low | Normal Monitoring |
-
-### Reproducing the Results
-
-`evalution.py` contains the evaluation code (accuracy, precision, recall, F1, confusion matrix and ROC-AUC) for the multimodal model. Create `X_images.npy` with `img.py` first. The script expects one-hot labels, so load `y_image_labels.npy` and skip the `argmax` step before running it.
-
-> **Note on published results:** the CLICK 2026 paper reports 97.2% accuracy, 96.6% precision, 96.9% recall and 96.7% F1. The values above were measured on the current saved model and image set in this repository.
-
-## Explainability
-
-- **Grad-CAM** highlights the regions of the traffic image that most influenced the prediction (for example, an ambulance or a dense cluster of vehicles).
-- **SHAP** measures how much each input feature contributed to the decision.
-- A **text explainer** turns both into a readable summary shown in the web app.
-
-Example Grad-CAM heatmaps and overlays are stored in `static/analysis/`.
-
-## Project Structure
-
-```
-Main_Project/
-├── Main_Project.py           # Preprocess traffic CSV and create congestion labels
-├── lstm_data.py              # Build 5-step time windows
-├── bi-lstm_model.py          # Train Bi-LSTM congestion model
-├── preprocess1.py            # Resize and split raw images (train / val / test)
-├── img.py                    # Pack images into NumPy arrays
-├── training.py               # Train and fine-tune EfficientNetB0 CNN
-├── multimodel.py             # Build and train multimodal fusion model
-├── evalution.py              # Evaluate the model (accuracy, precision, recall, F1, confusion matrix)
-├── bi_lstm.py                # End-to-end pipeline for one image + one traffic sample
-├── main_system.py            # Inference and decision rules
-├── ExAi.py                   # Grad-CAM and SHAP explanations
-├── app.py / run_app.py       # Flask web app served with Uvicorn
-├── smart.py                  # Tkinter traffic signal simulation
-├── templates/ , static/      # Web UI and generated explanation images
-├── processed_images/         # Image dataset (train / val / test)
-├── *.keras, *.h5             # Trained models
-├── *.npy                     # Prepared arrays and class labels
-├── environment.yml           # Conda environment
-└── CLICK2167.pptx            # Conference presentation
-```
-
-## Installation
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Nandhu0107/Main_Project.git
-cd Main_Project
+git clone https://github.com/Nandhu0107/Ontology-driven-deep-learning-framework-for-traffic-congestion-control.git
+cd Ontology-driven-deep-learning-framework-for-traffic-congestion-control
+```
+
+### 2. Create an environment
+
+The repository includes `environment.yml`. Create the environment with Conda:
+
+```bash
 conda env create -f environment.yml
 conda activate main_project
 ```
 
-**Main dependencies:** Python 3.10, TensorFlow, Flask, Uvicorn, OpenCV, SHAP, grad-cam, scikit-learn, pandas, Matplotlib.
+If you prefer pip, create a Python environment and install the packages required by the scripts. TensorFlow, Keras, and `tf-keras` versions must be compatible with the saved model artifacts.
 
-## Usage
-
-### Run the web application
+### 3. Run the web application
 
 ```bash
 python run_app.py
 ```
 
-Open `http://127.0.0.1:8000` (the app tries ports 8001–8004 if 8000 is busy). From the page you can:
+Open the local address printed by the application (the default Flask development address is `http://127.0.0.1:5000`). Upload a supported image and review the prediction, confidence, priority recommendation, Grad-CAM outputs, and text explanations.
 
-1. Upload a traffic image (JPG, PNG, BMP or WEBP)
-2. View the prediction, confidence, congestion level, recommended action and priority
-3. Inspect the Grad-CAM overlay, heatmap and text explanation
-4. Run the main system and explainable AI scripts
+## Model Evaluation
 
-### Retrain the full pipeline
-
-```bash
-python Main_Project.py      # 1. Preprocess traffic data
-python lstm_data.py         # 2. Create time windows
-python bi-lstm_model.py     # 3. Train Bi-LSTM
-python preprocess1.py       # 4. Split raw images (needs raw_images/Emergency and raw_images/Normal)
-python img.py               # 5. Convert images to arrays
-python training.py          # 6. Train CNN  (EPOCHS / FINE_TUNE_EPOCHS env vars)
-python multimodel.py        # 7. Train multimodal model
-python evalution.py         # 8. Evaluate
-```
-
-### Run the signal simulation
-
-```bash
-python smart.py
-```
+The repository contains evaluation scripts and previously recorded experimental metrics. These figures should be treated as project-specific results, not independent validation. In particular, the legacy structured/time-window pipeline and synthetic emergency labels have limitations. For a reliable evaluation, use a documented image-only test split, verify labels, prevent duplicate or near-duplicate images across splits, and report per-class precision, recall, F1-score, confusion matrix, and confidence calibration. Do not infer operational safety from classification accuracy alone.
 
 ## Future Work
 
-- Integrate IoT sensors for real-time traffic data
-- Use Graph Neural Networks to model road-network relationships
-- Build a web and mobile application for full smart-city deployment
+- Align the training pipeline, saved class mapping, and documented image-only task
+- Validate labels and remove synthetic labels from any evaluation dataset
+- Establish a leakage-checked train/validation/test split
+- Add reproducible evaluation and model-card documentation
+- Improve input validation, error handling, and deployment configuration
+- Evaluate decision rules with domain-reviewed scenarios before any operational use
 
-## Notes
+## Author
 
-- The traffic dataset has no real emergency labels, so the `emergency_flag` column is set at random for 2% of rows during preprocessing.
-- Files ending in `_patched.keras` are versions of the models adjusted to load in newer Keras releases. They are created automatically when needed.
+**Nandhagopal Rajasekaran**  
+MCA Graduate | Aspiring AI Developer
 
-## Authors
+- GitHub: [@Nandhu0107](https://github.com/Nandhu0107)
 
-| Name | Role |
-| --- | --- |
-| **Nandhagopal R** | MCA student, developer |
-| **Mr. G. David Raj** | Project guide, co-author |
+---
+
+*Academic prototype for image-based traffic analysis, explainable AI, and rule-based decision support.*
