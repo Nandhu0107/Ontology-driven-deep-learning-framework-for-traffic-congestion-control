@@ -8,6 +8,7 @@ dependencies:
   - python=3.10.19
   - numpy=1.26.4
   - matplotlib
+  - seaborn
   - pandas
   - scikit-learn
   - tensorflow
@@ -20,3 +21,4 @@ dependencies:
       - opencv-python
       - shap
       - grad-cam
+      - tf-keras
