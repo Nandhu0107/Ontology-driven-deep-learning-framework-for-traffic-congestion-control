@@ -7,3 +7,7 @@ Output/
 raw_images/
 X_images.npy
 X_images_upsampled.npy
+static/uploads/*
+!static/uploads/.gitkeep
+static/analysis/*
+!static/analysis/.gitkeep

@@ -80,7 +80,7 @@ Traffic image uploaded by user
 | `main_system.py` | Model loading, prediction helpers, and decision rules; also contains an older structured-input test path |
 | `multimodal_traffic_model.keras`, `model.h5` | Saved model artifacts used by the analysis code |
 | `image_classes.npy` | Saved class-name mapping |
-| `templates/`, `static/` | Web interface and generated analysis assets |
+| `templates/`, `static/` | Web interface; uploads and analysis images are generated locally at runtime |
 | `CLICK2167.pptx` | Conference presentation |
 | `Main_Project.py`, `lstm_data.py`, `bi-lstm_model.py`, `bi_lstm.py`, `multimodel.py` | Earlier experimental structured/time-window pipeline scripts |
 
